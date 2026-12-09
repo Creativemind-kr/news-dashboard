@@ -24,7 +24,35 @@ const HOLIDAYS: Record<string, string> = {
   "2026-10-05": "대체휴일",
   "2026-10-09": "한글날",
   "2026-12-25": "성탄절",
+  // 2027 (코리아교육그룹 2027년 학사일정 260916_v1 기준)
   "2027-01-01": "신정",
+  "2027-02-06": "설날연휴",
+  "2027-02-07": "설날",
+  "2027-02-08": "설날연휴",
+  "2027-02-09": "대체휴일",
+  "2027-03-01": "삼일절",
+  "2027-05-01": "노동절",
+  "2027-05-03": "대체휴일",
+  "2027-05-05": "어린이날",
+  "2027-05-13": "부처님오신날",
+  "2027-06-06": "현충일",
+  "2027-07-17": "제헌절",
+  "2027-07-19": "대체휴일",
+  "2027-08-15": "광복절",
+  "2027-08-16": "대체휴일",
+  "2027-09-14": "추석연휴",
+  "2027-09-15": "추석",
+  "2027-09-16": "추석연휴",
+  "2027-10-03": "개천절",
+  "2027-10-04": "대체휴일",
+  "2027-10-09": "한글날",
+  "2027-10-11": "대체휴일",
+  "2027-12-25": "성탄절",
+  "2027-12-27": "대체휴일",
+  "2028-01-01": "신정",
+  "2028-01-26": "설날연휴",
+  "2028-01-27": "설날",
+  "2028-01-28": "설날연휴",
 };
 
 // ── 학사 일정 ─────────────────────────────────────────
@@ -42,16 +70,41 @@ const SCHEDULE = [
   { classStart: "2026-10-19", classEnd: "2026-11-13", bizStart: "2026-10-20", bizEnd: "2026-11-17" },
   { classStart: "2026-11-17", classEnd: "2026-12-14", bizStart: "2026-11-18", bizEnd: "2026-12-15" },
   { classStart: "2026-12-15", classEnd: "2027-01-13", bizStart: "2026-12-16", bizEnd: "2027-01-14" },
+  // 2027
+  { classStart: "2027-01-14", classEnd: "2027-02-12", bizStart: "2027-01-15", bizEnd: "2027-02-15" },
+  { classStart: "2027-02-15", classEnd: "2027-03-15", bizStart: "2027-02-16", bizEnd: "2027-03-16" },
+  { classStart: "2027-03-16", classEnd: "2027-04-12", bizStart: "2027-03-17", bizEnd: "2027-04-13" },
+  { classStart: "2027-04-13", classEnd: "2027-05-12", bizStart: "2027-04-14", bizEnd: "2027-05-17" },
+  { classStart: "2027-05-17", classEnd: "2027-06-11", bizStart: "2027-05-18", bizEnd: "2027-06-14" },
+  { classStart: "2027-06-14", classEnd: "2027-07-09", bizStart: "2027-06-15", bizEnd: "2027-07-12" },
+  { classStart: "2027-07-12", classEnd: "2027-08-09", bizStart: "2027-07-13", bizEnd: "2027-08-10" },
+  { classStart: "2027-08-10", classEnd: "2027-09-07", bizStart: "2027-08-11", bizEnd: "2027-09-09" },
+  { classStart: "2027-09-09", classEnd: "2027-10-13", bizStart: "2027-09-10", bizEnd: "2027-10-14" },
+  { classStart: "2027-10-14", classEnd: "2027-11-10", bizStart: "2027-10-15", bizEnd: "2027-11-11" },
+  { classStart: "2027-11-11", classEnd: "2027-12-08", bizStart: "2027-11-12", bizEnd: "2027-12-09" },
+  { classStart: "2027-12-09", classEnd: "2028-01-06", bizStart: "2027-12-10", bizEnd: "2028-01-10" },
+  { classStart: "2028-01-10", classEnd: "2028-02-09", bizStart: "2028-01-11", bizEnd: "2028-02-10" },
 ];
 
 const SPECIAL: Record<string, string> = {
   "2026-07-09": "교육부휴가", "2026-07-10": "교육부휴가", "2026-07-11": "교육부휴가",
   "2026-07-12": "교육부휴가", "2026-07-13": "교육부휴가",
   "2026-08-13": "교내휴가",  "2026-08-14": "교내휴가",  "2026-08-16": "교내휴가",
+  // 2027
+  "2027-08-12": "정기휴가", "2027-08-13": "정기휴가", "2027-08-14": "정기휴가",
+  "2027-08-15": "정기휴가", "2027-08-16": "정기휴가",
+};
+
+// 수업 일수가 모자란 반의 대체운영일 (학사일정 '일별 일정' 시트, 사전 고지 필요)
+const MAKEUP: Record<string, string> = {
+  "2027-02-12": "대체운영일(월·수반)",
+  "2027-05-11": "대체운영일(월·수반)",
+  "2027-09-07": "대체운영일", "2027-09-08": "대체운영일", "2027-10-08": "대체운영일",
+  "2028-01-06": "대체운영일", "2028-01-07": "대체운영일", "2028-02-09": "대체운영일",
 };
 
 // 이벤트 타입 정의
-type EventType = "classStart" | "classEnd" | "bizStart" | "bizEnd" | "holiday" | "special";
+type EventType = "classStart" | "classEnd" | "bizStart" | "bizEnd" | "holiday" | "special" | "makeup";
 
 interface DayEvent {
   type: EventType;
@@ -65,6 +118,7 @@ const EVENT_STYLE: Record<EventType, { cell: string; text: string; dot: string; 
   bizEnd:     { cell: "bg-orange-100", text: "text-orange-800",dot: "bg-orange-400", listColor: "text-orange-700"},
   holiday:    { cell: "bg-red-50",     text: "text-red-600",   dot: "bg-red-400",    listColor: "text-red-600"   },
   special:    { cell: "bg-purple-100", text: "text-purple-800",dot: "bg-purple-400", listColor: "text-purple-700"},
+  makeup:     { cell: "bg-teal-100",   text: "text-teal-800",  dot: "bg-teal-500",   listColor: "text-teal-700"  },
 };
 
 function toStr(y: number, m: number, d: number) {
@@ -81,6 +135,7 @@ function getEvents(dateStr: string): DayEvent[] {
   }
   if (HOLIDAYS[dateStr]) events.push({ type: "holiday", label: HOLIDAYS[dateStr] });
   if (SPECIAL[dateStr])  events.push({ type: "special", label: SPECIAL[dateStr] });
+  if (MAKEUP[dateStr])   events.push({ type: "makeup",  label: MAKEUP[dateStr] });
   return events;
 }
 
@@ -147,7 +202,7 @@ function MiniCalendar({ year, month, today, shade }: MiniCalendarProps) {
             const isSat = di === 6;
 
             // 셀 배경: 이벤트 중 가장 우선순위 높은 것
-            const priorityOrder: EventType[] = ["classStart","classEnd","bizStart","bizEnd","special","holiday"];
+            const priorityOrder: EventType[] = ["classStart","classEnd","bizStart","bizEnd","makeup","special","holiday"];
             const topEvent = priorityOrder.find(t => events.some(e => e.type === t));
             const cellBg = shade === "current" && topEvent && !isToday
               ? EVENT_STYLE[topEvent].cell : "";
